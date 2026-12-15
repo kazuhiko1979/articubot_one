@@ -12,13 +12,17 @@ ROS 2 パッケージ名を `articubot_one` にそろえ、最小構成のロボ
 
 ## ビルドと確認
 
-ROS 2 の環境を読み込み、このパッケージを置いたワークスペースのルートで実行します。
+Ubuntu にパッケージでインストールした ROS 2 Jazzy では、このパッケージを置いたワークスペースのルートで実行します。CMake にシステムの Python を指定することで、ROS 2 のビルドに必要な `catkin_pkg` を読み込めます。
 
 ```bash
-colcon build --packages-select articubot_one
-source install/setup.bash
-ros2 launch articubot_one rsp.launch.py
+source /opt/ros/jazzy/setup.bash &&
+  colcon build --packages-select articubot_one \
+    --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3 &&
+  source install/setup.bash &&
+  ros2 launch articubot_one rsp.launch.py
 ```
+
+別の方法で ROS 2 をインストールした環境では、そのセットアップファイルと `catkin_pkg` を読み込める Python を使います。
 
 起動中に別の端末で同じワークスペースのセットアップを読み込み、ノードがロボット記述を受け取ったことを確認します。
 

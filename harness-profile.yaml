@@ -1,0 +1,7 @@
+name: articubot_one
+purpose: "ROS 2 のロボット記述と起動設定を段階的に学習する"
+stacks: [ros2]
+commands:
+  test: ""
+  lint: ""
+  build: "colcon build --packages-select articubot_one --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3"
