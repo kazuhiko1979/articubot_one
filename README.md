@@ -19,3 +19,4 @@ ros2 launch articubot_one rsp.launch.py
 - [ステップ 05 電源とバッテリーを選ぶための計算](docs/05-robot-power.md)
 - [ステップ 06 電源回路の配線と机上試験](docs/06-power-wiring.md)
 - [ステップ 07 モーターを回して速さを測る](docs/07-motor-control.md)
+- [ステップ 08 2D LiDAR で障害物までの距離を測る](docs/08-lidar.md)

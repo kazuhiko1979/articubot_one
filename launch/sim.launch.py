@@ -14,7 +14,8 @@ def start_gazebo(context, gz_launch_file):
     world = LaunchConfiguration('world').perform(context)
     gui = IfCondition(LaunchConfiguration('gui')).evaluate(context)
     # The ros_gz_sim Jazzy launcher passes gz_args through a shell.
-    gazebo_args = '-r ' if gui else '-r -s '
+    # GPU-based sensors still need rendering when the graphical client is disabled.
+    gazebo_args = '-r ' if gui else '-r -s --headless-rendering '
     return [
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(str(gz_launch_file)),
