@@ -1,0 +1,66 @@
+import shlex
+from pathlib import Path
+
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.conditions import IfCondition
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+
+def start_gazebo(context, gz_launch_file):
+    world = LaunchConfiguration('world').perform(context)
+    gui = IfCondition(LaunchConfiguration('gui')).evaluate(context)
+    # The ros_gz_sim Jazzy launcher passes gz_args through a shell.
+    gazebo_args = '-r ' if gui else '-r -s '
+    return [
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(str(gz_launch_file)),
+            launch_arguments={
+                'gz_args': gazebo_args + shlex.quote(world),
+                'on_exit_shutdown': 'true',
+            }.items(),
+        ),
+    ]
+
+
+def generate_launch_description():
+    package_share = Path(get_package_share_directory('articubot_one'))
+    gazebo_share = Path(get_package_share_directory('ros_gz_sim'))
+
+    return LaunchDescription([
+        DeclareLaunchArgument(
+            'world',
+            default_value=str(package_share / 'worlds' / 'empty.world'),
+            description='Path to the Gazebo world file',
+        ),
+        DeclareLaunchArgument(
+            'gui',
+            default_value='true',
+            choices=['true', 'false'],
+            description='Start the Gazebo graphical client',
+        ),
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(str(package_share / 'launch' / 'rsp.launch.py')),
+            launch_arguments={'use_sim_time': 'true'}.items(),
+        ),
+        OpaqueFunction(
+            function=start_gazebo,
+            args=[gazebo_share / 'launch' / 'gz_sim.launch.py'],
+        ),
+        Node(
+            package='ros_gz_bridge',
+            executable='parameter_bridge',
+            name='gazebo_bridge',
+            parameters=[{'config_file': str(package_share / 'config' / 'gazebo_bridge.yaml')}],
+            output='screen',
+        ),
+        Node(
+            package='ros_gz_sim',
+            executable='create',
+            arguments=['-topic', '/robot_description', '-name', 'articubot_one', '-z', '0.055'],
+            output='screen',
+        ),
+    ])
