@@ -8,7 +8,7 @@ ROS 2 パッケージ名を `articubot_one` にそろえ、最小構成のロボ
 
 - [package.xml](../package.xml) と [CMakeLists.txt](../CMakeLists.txt) でパッケージ名を `articubot_one` に統一しました。
 - CMake は `config/`、`description/`、`launch/`、`worlds/` をパッケージの共有ディレクトリにインストールします。
-- [rsp.launch.py](../launch/rsp.launch.py) は共有ディレクトリから [robot.urdf.xacro](../description/robot.urdf.xacro) を探し、Xacro を URDF に展開して `robot_description` パラメータに渡します。現在のモデルは `base_link` ひとつです。
+- [rsp.launch.py](../launch/rsp.launch.py) は共有ディレクトリから [robot.urdf.xacro](../description/robot.urdf.xacro) を探し、Xacro を URDF に展開して `robot_description` パラメータに渡します。このステップでは `base_link` だけのモデルから始めました。
 
 ## ビルドと確認
 
