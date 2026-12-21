@@ -6,7 +6,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import EqualsSubstitution, LaunchConfiguration
 from launch_ros.actions import Node
 
 
@@ -30,6 +30,7 @@ def start_gazebo(context, gz_launch_file):
 def generate_launch_description():
     package_share = Path(get_package_share_directory('articubot_one'))
     gazebo_share = Path(get_package_share_directory('ros_gz_sim'))
+    camera_mode = LaunchConfiguration('camera_mode')
 
     return LaunchDescription([
         DeclareLaunchArgument(
@@ -43,9 +44,15 @@ def generate_launch_description():
             choices=['true', 'false'],
             description='Start the Gazebo graphical client',
         ),
+        DeclareLaunchArgument(
+            'camera_mode',
+            default_value='rgb',
+            choices=['rgb', 'rgbd'],
+            description='Simulate an RGB camera or an RGB-D camera',
+        ),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(str(package_share / 'launch' / 'rsp.launch.py')),
-            launch_arguments={'use_sim_time': 'true'}.items(),
+            launch_arguments={'use_sim_time': 'true', 'camera_mode': camera_mode}.items(),
         ),
         OpaqueFunction(
             function=start_gazebo,
@@ -56,6 +63,16 @@ def generate_launch_description():
             executable='parameter_bridge',
             name='gazebo_bridge',
             parameters=[{'config_file': str(package_share / 'config' / 'gazebo_bridge.yaml')}],
+            output='screen',
+        ),
+        Node(
+            package='ros_gz_bridge',
+            executable='parameter_bridge',
+            name='gazebo_depth_bridge',
+            parameters=[{
+                'config_file': str(package_share / 'config' / 'gazebo_depth_bridge.yaml'),
+            }],
+            condition=IfCondition(EqualsSubstitution(camera_mode, 'rgbd')),
             output='screen',
         ),
         Node(

@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="camera_mode" default="rgb"/>
+  <xacro:property name="camera_mode" value="$(arg camera_mode)"/>
+  <xacro:property name="camera_topic" value="/model/articubot_one/camera"/>
+  <joint name="camera_joint" type="fixed">
+    <parent link="chassis"/>
+    <child link="camera_link"/>
+    <origin xyz="0.305 0 0.080"/>
+  </joint>
+  <link name="camera_link">
+    <visual>
+      <geometry>
+        <box size="0.01 0.03 0.03"/>
+      </geometry>
+      <material name="camera_red">
+        <color rgba="0.85 0.10 0.10 1"/>
+      </material>
+    </visual>
+  </link>
+
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_link_optical"/>
+    <!-- Optical axes are X right, Y down, Z forward. -->
+    <origin xyz="0 0 0" rpy="${-pi / 2} 0 ${-pi / 2}"/>
+  </joint>
+  <link name="camera_link_optical"/>
+
+  <gazebo reference="camera_link">
+    <sensor name="front_camera" type="${'rgbd_camera' if camera_mode == 'rgbd' else 'camera'}">
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>10</update_rate>
+      <topic>${camera_topic if camera_mode == 'rgbd' else camera_topic + '/image'}</topic>
+      <gz_frame_id>camera_link_optical</gz_frame_id>
+      <camera>
+        <camera_info_topic>${camera_topic}/camera_info</camera_info_topic>
+        <horizontal_fov>1.089</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>8.0</far>
+        </clip>
+      </camera>
+    </sensor>
+  </gazebo>
+</robot>
