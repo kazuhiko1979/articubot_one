@@ -20,3 +20,5 @@ ros2 launch articubot_one rsp.launch.py
 - [ステップ 06 電源回路の配線と机上試験](docs/06-power-wiring.md)
 - [ステップ 07 モーターを回して速さを測る](docs/07-motor-control.md)
 - [ステップ 08 2D LiDAR で障害物までの距離を測る](docs/08-lidar.md)
+- [ステップ 09 RGB カメラで映像を受け取る](docs/09-rgb-camera.md)
+- [ステップ 10 深度カメラで奥行きを測り、点群を見る](docs/10-depth-camera.md)
