@@ -10,10 +10,12 @@ import xacro
 
 def start_state_publisher(context):
     package_share = Path(get_package_share_directory('articubot_one'))
-    camera_mode = LaunchConfiguration('camera_mode').perform(context)
     robot_description = xacro.process_file(
         str(package_share / 'description' / 'robot.urdf.xacro'),
-        mappings={'camera_mode': camera_mode},
+        mappings={
+            'camera_mode': LaunchConfiguration('camera_mode').perform(context),
+            'drive_mode': LaunchConfiguration('drive_mode').perform(context),
+        },
     ).toxml()
 
     return [
@@ -41,6 +43,12 @@ def generate_launch_description():
             default_value='rgb',
             choices=['rgb', 'rgbd'],
             description='Camera sensor type in the robot description',
+        ),
+        DeclareLaunchArgument(
+            'drive_mode',
+            default_value='gazebo',
+            choices=['gazebo', 'ros2_control'],
+            description='Drive system in the simulation portion of the robot description',
         ),
         OpaqueFunction(function=start_state_publisher),
     ])

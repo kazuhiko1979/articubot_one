@@ -69,12 +69,12 @@ cd ~/ros2_ws
 git clone https://github.com/kazuhiko1979/articubot_one.git src/articubot_one
 ```
 
-新しい Pi で `rosdep` を初めて使うときは `sudo rosdep init` を一度実行し、そのあと一般ユーザーで `rosdep update` を実行します。今回は Pi で `rsp.launch.py` を動かすため、シミュレーション起動に使う `ros_gz_bridge` と `ros_gz_sim` を依存関係のインストール対象から外します。 [rosdep の使用方法](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Rosdep.html)
+新しい Pi で `rosdep` を初めて使うときは `sudo rosdep init` を一度実行し、そのあと一般ユーザーで `rosdep update` を実行します。ここでは Pi で `rsp.launch.py` を確認するため、Gazebo とステップ 12 の制御用パッケージはインストール対象から外します。 [rosdep の使用方法](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Rosdep.html)
 
 ```bash
 source /opt/ros/jazzy/setup.bash
 rosdep install --from-paths src --ignore-src --rosdistro jazzy \
-  --skip-keys "ros_gz_bridge ros_gz_sim" -y &&
+  --skip-keys "ros_gz_bridge ros_gz_sim gz_ros2_control controller_manager diff_drive_controller joint_state_broadcaster" -y &&
   colcon build --packages-select articubot_one --symlink-install \
     --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3
 ```

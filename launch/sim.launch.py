@@ -31,6 +31,7 @@ def generate_launch_description():
     package_share = Path(get_package_share_directory('articubot_one'))
     gazebo_share = Path(get_package_share_directory('ros_gz_sim'))
     camera_mode = LaunchConfiguration('camera_mode')
+    drive_mode = LaunchConfiguration('drive_mode')
 
     return LaunchDescription([
         DeclareLaunchArgument(
@@ -50,9 +51,19 @@ def generate_launch_description():
             choices=['rgb', 'rgbd'],
             description='Simulate an RGB camera or an RGB-D camera',
         ),
+        DeclareLaunchArgument(
+            'drive_mode',
+            default_value='gazebo',
+            choices=['gazebo', 'ros2_control'],
+            description='Use native Gazebo DiffDrive or ros2_control',
+        ),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(str(package_share / 'launch' / 'rsp.launch.py')),
-            launch_arguments={'use_sim_time': 'true', 'camera_mode': camera_mode}.items(),
+            launch_arguments={
+                'use_sim_time': 'true',
+                'camera_mode': camera_mode,
+                'drive_mode': drive_mode,
+            }.items(),
         ),
         OpaqueFunction(
             function=start_gazebo,
@@ -76,9 +87,34 @@ def generate_launch_description():
             output='screen',
         ),
         Node(
+            package='ros_gz_bridge',
+            executable='parameter_bridge',
+            name='gazebo_drive_bridge',
+            parameters=[{
+                'config_file': str(package_share / 'config' / 'gazebo_drive_bridge.yaml'),
+            }],
+            condition=IfCondition(EqualsSubstitution(drive_mode, 'gazebo')),
+            output='screen',
+        ),
+        Node(
             package='ros_gz_sim',
             executable='create',
             arguments=['-topic', '/robot_description', '-name', 'articubot_one', '-z', '0.055'],
+            output='screen',
+        ),
+        Node(
+            package='controller_manager',
+            executable='spawner',
+            name='drive_controller_spawner',
+            arguments=[
+                '--controller-manager', '/controller_manager',
+                '--controller-manager-timeout', '60',
+                '--switch-timeout', '30',
+                '--controller', 'joint_state_broadcaster',
+                '--controller', 'diff_drive_controller',
+                '--controller-ros-args=--remap /diff_drive_controller/odom:=/odom',
+            ],
+            condition=IfCondition(EqualsSubstitution(drive_mode, 'ros2_control')),
             output='screen',
         ),
     ])

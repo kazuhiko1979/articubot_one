@@ -48,7 +48,7 @@ rviz2 -d "$(ros2 pkg prefix --share articubot_one)/config/drive_robot.rviz" \
 - `/cmd_vel` の `linear.x` は前後の速さ、`angular.z` は旋回の速さです。DiffDrive がその2つを左右輪の回転に変換します。
 - [Gazebo の設定](../description/gazebo_control.xacro) はステップ 02 の車輪寸法を再利用し、車輪間隔を **0.35 m**、半径を **0.05 m** として渡します。床に固定球を引きずる抵抗を小さくするため、キャスターの摩擦係数は両方向とも **0.001** に設定しています。
 - 車輪が回った量から計算する位置の推定値を**オドメトリ**と呼びます。Gazebo の DiffDrive は `/odom` と `odom → base_link` の TF を送り、`robot_state_publisher` は Gazebo から届く `/joint_states` で左右輪の TF を更新します。Gazebo の画面はシミュレーション内の実際の位置、RViz は推定した位置を示します。
-- [ブリッジの設定](../config/gazebo_bridge.yaml) では、速度指令を ROS から Gazebo へ、時刻・関節角・オドメトリ・TF を Gazebo から ROS へ送るよう指定しています。
+- [共通ブリッジ](../config/gazebo_bridge.yaml) は Gazebo の時刻とセンサー情報を ROS に届けます。[走行用ブリッジ](../config/gazebo_drive_bridge.yaml) は速度指令を Gazebo に届け、関節角・オドメトリ・TF を ROS へ返します。
 
 ## 障害物コースと確認
 
