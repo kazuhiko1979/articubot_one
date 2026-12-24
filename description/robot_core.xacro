@@ -1,6 +1,8 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:include filename="inertial_macros.xacro"/>
+  <xacro:arg name="wheel_collision" default="cylinder"/>
+  <xacro:property name="spherical_wheel_collision" value="${'$(arg wheel_collision)' == 'sphere'}"/>
 
   <xacro:property name="chassis_length" value="0.30"/>
   <xacro:property name="chassis_width" value="0.30"/>
@@ -64,7 +66,12 @@
       </visual>
       <collision>
         <geometry>
-          <cylinder radius="${wheel_radius}" length="${wheel_length}"/>
+          <xacro:if value="${spherical_wheel_collision}">
+            <sphere radius="${wheel_radius}"/>
+          </xacro:if>
+          <xacro:unless value="${spherical_wheel_collision}">
+            <cylinder radius="${wheel_radius}" length="${wheel_length}"/>
+          </xacro:unless>
         </geometry>
       </collision>
       <xacro:inertial_cylinder mass="0.1" radius="${wheel_radius}" length="${wheel_length}"/>

@@ -3,7 +3,7 @@
   <xacro:arg name="drive_mode" default="gazebo"/>
   <xacro:include filename="robot_core.xacro"/>
   <xacro:include filename="gazebo_control.xacro"/>
-  <xacro:if value="${'$(arg drive_mode)' == 'ros2_control'}">
+  <xacro:if value="${'$(arg drive_mode)' in ('ros2_control', 'arduino')}">
     <xacro:include filename="ros2_control.xacro"/>
   </xacro:if>
   <xacro:include filename="lidar.xacro"/>

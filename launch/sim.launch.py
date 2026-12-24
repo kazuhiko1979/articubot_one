@@ -52,6 +52,12 @@ def generate_launch_description():
             description='Simulate an RGB camera or an RGB-D camera',
         ),
         DeclareLaunchArgument(
+            'wheel_collision',
+            default_value='auto',
+            choices=['auto', 'cylinder', 'sphere'],
+            description='Drive wheel contact geometry (auto: sphere for ros2_control)',
+        ),
+        DeclareLaunchArgument(
             'drive_mode',
             default_value='gazebo',
             choices=['gazebo', 'ros2_control'],
@@ -63,6 +69,7 @@ def generate_launch_description():
                 'use_sim_time': 'true',
                 'camera_mode': camera_mode,
                 'drive_mode': drive_mode,
+                'wheel_collision': LaunchConfiguration('wheel_collision'),
             }.items(),
         ),
         OpaqueFunction(

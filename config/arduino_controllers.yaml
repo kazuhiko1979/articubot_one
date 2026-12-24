@@ -1,0 +1,16 @@
+controller_manager:
+  ros__parameters:
+    use_sim_time: false
+    update_rate: 30
+
+diff_drive_controller:
+  ros__parameters:
+    # Replace these model dimensions with the measured values before floor testing.
+    wheel_separation: 0.35
+    wheel_radius: 0.05
+    linear.x:
+      max_velocity: 0.15
+      min_velocity: -0.15
+    angular.z:
+      max_velocity: 0.75
+      min_velocity: -0.75

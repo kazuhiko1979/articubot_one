@@ -24,3 +24,5 @@ ros2 launch articubot_one rsp.launch.py
 - [ステップ 10 深度カメラで奥行きを測り、点群を見る](docs/10-depth-camera.md)
 - [ステップ 11 実機を組み立て、電源と走行を確かめる](docs/11-robot-assembly.md)
 - [ステップ 12 ros2_control で Gazebo の車輪を動かす](docs/12-ros2-control-simulation.md)
+- [ステップ 13 Gazebo の旋回誤差と LiDAR の時刻を調べる](docs/13-simulation-odometry.md)
+- [ステップ 14 ros2_control を実機の Arduino につなぐ](docs/14-arduino-ros2-control.md)
