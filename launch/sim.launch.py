@@ -13,6 +13,9 @@ from launch_ros.actions import Node
 def start_gazebo(context, gz_launch_file):
     world = LaunchConfiguration('world').perform(context)
     gui = IfCondition(LaunchConfiguration('gui')).evaluate(context)
+    joystick = IfCondition(LaunchConfiguration('joystick')).evaluate(context)
+    if joystick and LaunchConfiguration('drive_mode').perform(context) != 'ros2_control':
+        raise ValueError('joystick:=true requires drive_mode:=ros2_control')
     # The ros_gz_sim Jazzy launcher passes gz_args through a shell.
     # GPU-based sensors still need rendering when the graphical client is disabled.
     gazebo_args = '-r ' if gui else '-r -s --headless-rendering '
@@ -46,6 +49,12 @@ def generate_launch_description():
             description='Start the Gazebo graphical client',
         ),
         DeclareLaunchArgument(
+            'joystick',
+            default_value='false',
+            choices=['true', 'false'],
+            description='Start local gamepad teleoperation with ros2_control',
+        ),
+        DeclareLaunchArgument(
             'camera_mode',
             default_value='rgb',
             choices=['rgb', 'rgbd'],
@@ -75,6 +84,11 @@ def generate_launch_description():
         OpaqueFunction(
             function=start_gazebo,
             args=[gazebo_share / 'launch' / 'gz_sim.launch.py'],
+        ),
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(str(package_share / 'launch' / 'joystick.launch.py')),
+            launch_arguments={'use_sim_time': 'true'}.items(),
+            condition=IfCondition(LaunchConfiguration('joystick')),
         ),
         Node(
             package='ros_gz_bridge',
