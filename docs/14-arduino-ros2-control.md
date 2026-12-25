@@ -4,6 +4,8 @@
 
 Gazebo で使った差動二輪コントローラーを、USB シリアルで Arduino につなぎます。まず車輪の回転が ROS 2 に届くことを見て、次に低速で走行し、車輪から計算した距離と向きを実測値と比べます。
 
+Arduino や車体が手元にない場合は、[擬似シリアル端末を使う補足手順](15-virtual-hardware-test.md#2-arduino-を擬似シリアル端末で再現する)で実機用の起動経路を試せます。
+
 ## 動画の時間
 
 左列は YouTube の公開チャプター、右列は提供された文字起こしの開始時刻です。 [Articulated Robotics の元動画](https://www.youtube.com/watch?v=4VVrTCnxvSw)

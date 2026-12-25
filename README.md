@@ -26,3 +26,5 @@ ros2 launch articubot_one rsp.launch.py
 - [ステップ 12 ros2_control で Gazebo の車輪を動かす](docs/12-ros2-control-simulation.md)
 - [ステップ 13 Gazebo の旋回誤差と LiDAR の時刻を調べる](docs/13-simulation-odometry.md)
 - [ステップ 14 ros2_control を実機の Arduino につなぐ](docs/14-arduino-ros2-control.md)
+- [ステップ 15 ゲームパッドで操作し、RViz で確認する](docs/15-gamepad-teleop.md)
+- [補足 機材なしでゲームパッドと Arduino の操作経路を試す](docs/15-virtual-hardware-test.md)
