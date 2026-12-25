@@ -1,0 +1,23 @@
+joy_node:
+  ros__parameters:
+    deadzone: 0.05
+    autorepeat_rate: 20.0
+    sticky_buttons: false
+
+teleop_node:
+  ros__parameters:
+    # iBuffalo 0583:2060 raw SDL axes 0 and 1 are the directional pad.
+    enable_button: 4  # L
+    enable_turbo_button: 5  # R
+    axis_linear:
+      x: 1
+    axis_angular:
+      yaw: 0
+    scale_linear:
+      x: 0.10
+    scale_linear_turbo:
+      x: 0.15
+    scale_angular:
+      yaw: 0.50
+    scale_angular_turbo:
+      yaw: 0.75

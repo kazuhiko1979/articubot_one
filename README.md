@@ -28,3 +28,5 @@ ros2 launch articubot_one rsp.launch.py
 - [ステップ 14 ros2_control を実機の Arduino につなぐ](docs/14-arduino-ros2-control.md)
 - [ステップ 15 ゲームパッドで操作し、RViz で確認する](docs/15-gamepad-teleop.md)
 - [補足 機材なしでゲームパッドと Arduino の操作経路を試す](docs/15-virtual-hardware-test.md)
+- [ステップ 16 Foxglove でロボットを表示・操作する](docs/16-foxglove-teleop.md)
+- [ステップ 17 WSL の起動からゲームパッド操作・キーボード切り替えまで](docs/17-wsl-gamepad.md)

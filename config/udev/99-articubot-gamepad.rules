@@ -1,0 +1,1 @@
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="0583", ATTRS{idProduct}=="2060", GROUP="plugdev", MODE="0660"

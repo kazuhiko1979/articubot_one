@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Run in a sourced ROS terminal with sim.launch.py drive_mode:=ros2_control.
+set -u
+while true; do
+    echo 'g: gamepad   k: keyboard   q: quit   (Ctrl+C in either driver returns here)'
+    read -r -p '> ' mode || exit 0
+    # Let the foreground ROS process handle Ctrl+C while the menu survives it.
+    trap ':' INT
+    case "$mode" in
+        g)
+            options=("$@")
+            if (( $# == 0 )); then
+                device=$(ros2 run joy joy_enumerate_devices | awk '/0300c2f8830500006020000010010000/ {print $1; exit}')
+                if [[ -n "$device" ]]; then
+                    share=$(ros2 pkg prefix --share articubot_one) || exit 1
+                    options=(input_driver:=joy_node "device_id:=$device"
+                             "config_file:=$share/config/joystick_ibuffalo.yaml")
+                fi
+            fi
+            ros2 launch articubot_one joystick.launch.py use_sim_time:=true "${options[@]}"
+            ;;
+        k) ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \
+               -p stamped:=true -p frame_id:=base_link -p use_sim_time:=true \
+               -p speed:=0.1 -p turn:=0.5 -r cmd_vel:=/diff_drive_controller/cmd_vel ;;
+        q) exit 0 ;;
+        *) continue ;;
+    esac
+    trap - INT
+done

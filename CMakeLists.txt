@@ -37,4 +37,6 @@ install(
   DESTINATION share/${PROJECT_NAME}
 )
 
+install(PROGRAMS scripts/sim_teleop DESTINATION lib/${PROJECT_NAME})
+
 ament_package()

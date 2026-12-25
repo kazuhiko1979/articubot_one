@@ -99,3 +99,5 @@ rviz2 -d "$(ros2 pkg prefix --share articubot_one)/config/drive_robot.rviz"
 - **RobotModel と TF**。固定フレーム `odom` から車体の推定位置と向きを見る。
 - **RGB Image**。前方の映像を見る。Wi-Fi で遅れる場合は、ステップ 09 の画像圧縮手順で圧縮トピックを作り、`rqt_image_view` で表示して比べる。 [ステップ 09 の画像圧縮](09-rgb-camera.md#3-画像を圧縮して送る)
 - **LiDAR**。周囲の壁や物までの距離を点で見る。水平スキャンの高さにある物体を表示するので、床の段差は目視で確認する。 [ステップ 08 の LiDAR](08-lidar.md)
+
+Windows に接続した USB パッドとキーボードの切り替えは[ステップ 17](17-wsl-gamepad.md)を参照してください。
