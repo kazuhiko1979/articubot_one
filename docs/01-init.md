@@ -4,6 +4,14 @@
 
 ROS 2 パッケージ名を `articubot_one` にそろえ、最小構成のロボット記述を `robot_state_publisher` に読み込ませます。
 
+## 始める前に
+
+Ubuntu 24.04 または WSL の Ubuntu に ROS 2 Jazzy と colcon を用意し、このリポジトリを開きます。
+
+## このステップで何をしているか
+
+パッケージは ROS が名前で探せる道具箱です。ビルドで設計図や設定を所定の場所に置き、`source install/setup.bash` でその場所を端末に教えます。
+
 ## パッケージ名とファイルの配置
 
 - [package.xml](../package.xml) と [CMakeLists.txt](../CMakeLists.txt) でパッケージ名を `articubot_one` に統一しました。
@@ -32,3 +40,9 @@ ros2 param get /robot_state_publisher robot_description
 ```
 
 出力された URDF に `base_link` が含まれていれば、ロボット記述がノードに渡っています。
+
+## 終わりの確認
+
+別端末の出力に `base_link` があれば完了です。
+
+うまくいかない場合は、`Package not found` なら、その端末でビルド済みの `install/setup.bash` を読み込みます。

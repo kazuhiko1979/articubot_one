@@ -4,6 +4,14 @@
 
 Gazebo の前方カメラを RGB-D に切り替え、RViz でカラー画像・深度画像・色付き点群を見比べます。シミュレーションだけで試せます。通常起動ではステップ 09 と同じ RGB カメラを使います。
 
+## 始める前に
+
+仮想実験には開発PCの ROS 2 Jazzy、Gazebo、RViz を使います。OAK-D Lite は実機の節で使います。 仮想実験に必要なものが未導入なら、開発PCで `sudo apt install ros-jazzy-ros-gz ros-jazzy-teleop-twist-keyboard ros-jazzy-rviz2` を実行します。
+
+## このステップで何をしているか
+
+深度画像では、各マスに「何 m 先か」が入ります。距離を画面上の向きと組み合わせると、空間の点の集まりである点群として表示できます。
+
 ## 動画の時間
 
 時刻は提供された文字起こしの区切りに合わせています。 [Articulated Robotics の元動画](https://www.youtube.com/watch?v=T9xZ22i9-Ys)
@@ -66,6 +74,15 @@ rviz2 -d "$(ros2 pkg prefix --share articubot_one)/config/depth_camera.rviz" \
   --ros-args -p use_sim_time:=true
 ```
 
+別の開発PC端末で、同じワークスペースに移動して実行します。
+
+```bash
+source /opt/ros/jazzy/setup.bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
+```
+
+操作端末で `i` は前進、`,` は後退、`j`・`l` は左・右旋回、`k` は停止です。
+
 [深度カメラ用 RViz 設定](../config/depth_camera.rviz) は固定フレームを `odom` に設定します。**RGB Image** と **Depth Image** で同じ障害物を探し、**Point Cloud** でその側面や高さを確認します。深度画像の **Normalize Range** は有効な値の範囲に合わせて明るさを変えます。明暗から遠近を見比べやすくなり、配信される深度のメートル値はそのままです。[ステップ 03 のキーボード操作](03-gazebo-drive.md#操作と表示)で障害物に近づけると、カラー画像に大きく写り、深度値も小さくなります。
 
 表示が空の場合は、Gazebo の一時停止、`camera_mode:=rgbd`、RViz の `use_sim_time` を確かめます。深度のトピックとフレームは端末でも確認できます。
@@ -90,3 +107,9 @@ ros2 launch depthai_ros_driver_v3 rgbd_pcl.launch.py use_rviz:=true
 ```
 
 この起動ファイルは RGB-D と点群を表示するメーカーのサンプルです。別の端末で `ros2 topic list -t` を実行し、`/oak/` 配下の画像・カメラ情報・点群を確認します。同梱の RViz 設定は既定の点群 `/oak/rgbd/points` を参照します。実機にはメーカーのキャリブレーションと実機時刻を使います。この手順はドライバーの配布パッケージと起動設定を確認したもので、実機での取得は未確認です。 [Luxonis の DepthAI ROS ドライバー](https://docs.luxonis.com/software-v3/depthai/ros/driver)
+
+## 終わりの確認
+
+同じ障害物をカラー画像、深度画像、点群の3つで見つけられれば完了です。
+
+うまくいかない場合は、カラー画像だけ見えるときは `camera_mode:=rgbd` で起動したか確認します。

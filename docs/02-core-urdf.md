@@ -4,6 +4,14 @@
 
 シャーシ、左右の駆動輪、前方キャスターを URDF で記述し、RViz で関節と形状を確認します。左右の駆動輪が同じ速さで同方向に回ると直進し、同じ速さで逆方向に回るとその場で旋回します。今回は構造の記述までを扱い、Gazebo での駆動とキャスターの摩擦設定は次のステップです。
 
+## 始める前に
+
+開発PCで ROS 2 Jazzy、RViz、joint_state_publisher_gui を使います。まずこのページのビルドを実行します。
+
+## このステップで何をしているか
+
+ロボットの設計図では、車体やタイヤのような部品をリンク、部品のつなぎ目を関節と呼びます。Xacro は同じ車輪の設定を左右で使い回せる設計図の書き方です。
+
 ## モデルの構成
 
 [robot.urdf.xacro](../description/robot.urdf.xacro) が [robot_core.xacro](../description/robot_core.xacro) を読み込みます。`base_link` は左右の駆動輪の中心を結ぶ軸の中点に置き、X を前方、Y を左、Z を上とします。寸法は m、質量は kg、角度は rad で記述します。 [REP 103](https://raw.githubusercontent.com/ros-infrastructure/rep/master/rep-0103.rst) · [REP 105](https://raw.githubusercontent.com/ros-infrastructure/rep/master/rep-0105.rst)
@@ -59,3 +67,9 @@ rm -f -- "$robot_urdf"
 ```
 
 `base_link` の子に `chassis` と左右の車輪があり、`caster_wheel` は `chassis` の子として表示されます。
+
+## 終わりの確認
+
+RViz に車体と両輪が出て、関節のスライダーで車輪の向きが変われば完了です。
+
+うまくいかない場合は、車輪だけ消えるときは、関節の値を送る GUI が動いているか確認します。

@@ -30,3 +30,4 @@ ros2 launch articubot_one rsp.launch.py
 - [補足 機材なしでゲームパッドと Arduino の操作経路を試す](docs/15-virtual-hardware-test.md)
 - [ステップ 16 Foxglove でロボットを表示・操作する](docs/16-foxglove-teleop.md)
 - [ステップ 17 WSL の起動からゲームパッド操作・キーボード切り替えまで](docs/17-wsl-gamepad.md)
+- [ステップ 18 LiDAR で地図を作り、自己位置を推定する](docs/18-lidar-slam.md)

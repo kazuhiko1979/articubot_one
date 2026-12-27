@@ -25,6 +25,12 @@
 
   <!-- The origin is the midpoint between the driven wheel centers. -->
   <link name="base_link"/>
+  <link name="base_footprint"/>
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_footprint"/>
+    <origin xyz="0 0 ${-wheel_radius}"/>
+  </joint>
 
   <joint name="chassis_joint" type="fixed">
     <parent link="base_link"/>
