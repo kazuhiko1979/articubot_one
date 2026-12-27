@@ -6,6 +6,14 @@
 
 ゲームパッドも実機も手元にない場合は、[機材なしの検証手順](15-virtual-hardware-test.md)で同じ速度指令を送り、Gazebo または擬似 Arduino で応答を確認できます。
 
+## 始める前に
+
+開発PCに ROS 2 Jazzy とゲームパッドを用意します。Gazebo で試す場合は ros2_control と Gazebo の接続機能も使います。 仮想実験に必要なものが未導入なら、開発PCで `sudo apt install ros-jazzy-ros-gz ros-jazzy-gz-ros2-control ros-jazzy-ros2-controllers ros-jazzy-rviz2` を実行します。
+
+## このステップで何をしているか
+
+パッドはボタンが押されたか、スティックがどれだけ倒れたかを数字で送ります。その数字を前進と旋回に変え、安全のため許可ボタンを押している間だけ走らせます。
+
 ## 動画の時間
 
 左列は YouTube の公開チャプター、右列は提供された文字起こしの開始時刻です。スマートフォン操作と Foxglove は後編で扱われます。 [Articulated Robotics の元動画](https://www.youtube.com/watch?v=F5XlNiCKbrY) · [後編](https://www.youtube.com/watch?v=hkkG-Sgi9Sk)
@@ -101,3 +109,9 @@ rviz2 -d "$(ros2 pkg prefix --share articubot_one)/config/drive_robot.rviz"
 - **LiDAR**。周囲の壁や物までの距離を点で見る。水平スキャンの高さにある物体を表示するので、床の段差は目視で確認する。 [ステップ 08 の LiDAR](08-lidar.md)
 
 Windows に接続した USB パッドとキーボードの切り替えは[ステップ 17](17-wsl-gamepad.md)を参照してください。
+
+## 終わりの確認
+
+パッド入力で前進・旋回し、許可ボタンを離して止まれば完了です。
+
+うまくいかない場合は、パッドは見えるのに動かない場合は、`/joy` の軸番号と許可ボタンの番号を確認します。

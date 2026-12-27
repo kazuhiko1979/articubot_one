@@ -4,6 +4,14 @@
 
 Foxglove で前方カメラ、LiDAR、車体の位置を見ながら、画面の方向ボタンで Gazebo のロボットを操作します。方向ボタンを離した場合と、接続が切れた場合の停止も確認します。開発 PC と Gazebo だけで試せます。
 
+## 始める前に
+
+開発PCの ROS 2 Jazzy と Gazebo、Foxglove のアプリを用意します。接続用の Bridge はこのページで起動します。 仮想実験に必要なものが未導入なら、開発PCで `sudo apt install ros-jazzy-ros-gz ros-jazzy-gz-ros2-control ros-jazzy-ros2-controllers ros-jazzy-rviz2` を実行します。
+
+## このステップで何をしているか
+
+Foxglove は、ロボットから送られる映像や数値をまとめて見る画面です。Bridge は ROS と Foxglove の間で情報を渡す窓口です。速度グラフを描く Plot と、走行指令を送る Teleop は別のパネルです。
+
 ## 動画の時間
 
 左列は YouTube の公開チャプター、右列は提供された文字起こしの開始時刻です。 [Articulated Robotics の元動画](https://www.youtube.com/watch?v=hkkG-Sgi9Sk)
@@ -100,3 +108,9 @@ ros2 launch articubot_one sim.launch.py drive_mode:=ros2_control joystick:=true
 ## 確認結果
 
 開発 PC で Foxglove と同じ WebSocket プロトコルを使い、カメラと LiDAR の受信、速度指令の変換、Gazebo の前進、接続を切った後の停止を確認しました。テスト用証明書でローカルの WSS 接続も確認しました。スマートフォンの画面操作と実機の走行は未確認です。
+
+## 終わりの確認
+
+映像・スキャンが見え、操作を有効にした場合はボタンを押したときの速度指令と停止を確認できれば完了です。
+
+うまくいかない場合は、接続できるのに走らない場合は、操作有効で Bridge を起動したかと、Teleop の送り先を確認します。

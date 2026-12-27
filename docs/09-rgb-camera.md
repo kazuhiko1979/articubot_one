@@ -4,6 +4,14 @@
 
 ロボットの前に RGB カメラを付け、Gazebo で見える映像を ROS 2 で受け取ります。画像がどの向きから撮られたかを座標で確かめ、必要に応じて通信量を減らすために JPEG に変換します。Raspberry Pi の実機でも同じ名前のトピックを使います。
 
+## 始める前に
+
+仮想実験には開発PCの ROS 2 Jazzy、Gazebo、RViz を使います。実機の節では Pi と対応するカメラを使います。 仮想実験に必要なものが未導入なら、開発PCで `sudo apt install ros-jazzy-ros-gz ros-jazzy-teleop-twist-keyboard ros-jazzy-rviz2` を実行します。
+
+## このステップで何をしているか
+
+画像はピクセルという小さなマスの集まりです。各マスの赤・緑・青の強さで色を表します。画像を圧縮すると送るデータが減り、離れたPCで見やすくなる場合があります。
+
 ## 動画の時間
 
 左列は YouTube の公開チャプター、右列は提供された文字起こしの開始時刻です。 [Articulated Robotics の元動画](https://www.youtube.com/watch?v=A3nw2M47K50)
@@ -66,6 +74,15 @@ rviz2 -d "$(ros2 pkg prefix --share articubot_one)/config/drive_robot.rviz" \
   --ros-args -p use_sim_time:=true
 ```
 
+別の開発PC端末で、同じワークスペースに移動して実行します。
+
+```bash
+source /opt/ros/jazzy/setup.bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
+```
+
+操作端末で `i` は前進、`,` は後退、`j`・`l` は左・右旋回、`k` は停止です。
+
 RViz の **RGB Image** は映像をそのまま表示します。**Camera Projection** をオンにすると、カメラ情報と座標のつながりを使って、画像にグリッドなどを重ねて確認できます。ステップ 03 のキーボード操作で車輪を動かすと、画像内の障害物の位置が変わります。 [走行用 RViz の設定](../config/drive_robot.rviz) · [ステップ 03 のキーボード操作](03-gazebo-drive.md#操作と表示)
 
 ## 3. 画像を圧縮して送る
@@ -111,3 +128,9 @@ ros2 launch articubot_one camera.launch.py
 ```
 
 実機でも `/camera/image_raw` と `/camera/camera_info` を使います。この起動ファイルの 640 × 480 は要求値で、実際の解像度はカメラが選べる設定に応じて決まります。RPLIDAR 用の launch などで `robot_state_publisher` がすでに動いている場合は、カメラ起動時に `publish_description:=false` を指定します。実機映像を表示するときは実機時刻を使い、カメラの取り付け位置やカメラ情報は実測に合わせます。 [実機カメラの起動ファイル](../launch/camera.launch.py)
+
+## 終わりの確認
+
+RViz の RGB Image に前方が映り、走行すると見える位置が変われば完了です。
+
+うまくいかない場合は、映像が空なら `/camera/image_raw` を確認し、Gazebo を使う場合は RViz をシミュレーション時刻で起動します。

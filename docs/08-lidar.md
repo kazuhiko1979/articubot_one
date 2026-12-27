@@ -4,6 +4,14 @@
 
 車体に 2D LiDAR を載せ、障害物までの距離を `/scan` で受け取ります。ステップ 03 の Gazebo コースを走らせ、RViz に点がどう現れるかを確認します。RPLIDAR A1 を Raspberry Pi につなぐ場合も、同じ `/scan` と座標名を使います。 [ステップ 03 の Gazebo 起動手順](03-gazebo-drive.md)
 
+## 始める前に
+
+仮想実験には開発PCの ROS 2 Jazzy、Gazebo、RViz を使います。実機の節を試す場合は RPLIDAR A1 と ROS 2 Jazzy を入れた Pi を用意します。 仮想実験に必要なものが未導入なら、開発PCで `sudo apt install ros-jazzy-ros-gz ros-jazzy-teleop-twist-keyboard ros-jazzy-rviz2` を実行します。
+
+## このステップで何をしているか
+
+2D LiDAR は水平に距離を測り、角度と距離を並べて送ります。地図を真上から見たように、その高さにある壁や障害物を点で見ることができます。
+
 ## 動画の時間
 
 左列は YouTube の公開チャプターに直接移動します。右列は提供された文字起こしの時刻です。 [Articulated Robotics の元動画](https://www.youtube.com/watch?v=eJZXRncGaGM)
@@ -53,6 +61,15 @@ rviz2 -d "$(ros2 pkg prefix --share articubot_one)/config/drive_robot.rviz" \
   --ros-args -p use_sim_time:=true
 ```
 
+別の開発PC端末で、同じワークスペースに移動して実行します。
+
+```bash
+source /opt/ros/jazzy/setup.bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
+```
+
+操作端末で `i` は前進、`,` は後退、`j`・`l` は左・右旋回、`k` は停止です。
+
 開始位置では、コースの手前にある障害物が約 1 m 先にあります。ステップ 03 と同じキーボード操作で前に進めると、障害物に近づくにつれて `ranges` の値が小さくなります。固定フレームを `odom` にしているので、RViz ではロボットが点の並びに近づいていきます。画面なしで実行する `gui:=false` でも、センサーの計算には OGRE2 のヘッドレス描画を使います。 [走行用 RViz の設定](../config/drive_robot.rviz) · [Gazebo のヘッドレス描画](https://gazebosim.org/api/sim/8/headless_rendering.html)
 
 ## 4. Raspberry Pi で RPLIDAR A1 を使う
@@ -78,3 +95,9 @@ ros2 launch articubot_one rplidar_a1.launch.py \
 起動ファイルは、A1 向けの **115200 baud** と `laser_frame` をドライバーに設定し、実機時刻で `robot_state_publisher` を起動します。開発 PC の RViz で測定点だけを確認する場合は、固定フレームを `laser_frame` にし、表示項目 **LaserScan** のトピックを `/scan` に設定します。実機を組み立てたら、車体に対する取り付け位置と向きを測り、`laser_joint` の値を実測に合わせます。 [実機用の起動ファイル](../launch/rplidar_a1.launch.py) · [センサーの Xacro](../description/lidar.xacro)
 
 センサーが回っているのに点が出ない場合は、まずシミュレーションと同じ `ros2 topic echo` のコマンドで `/scan` の受信を確認します。ヘッダーが届く場合は、RViz の固定フレームと時刻設定を確認します。回転の開始・停止に使う `start_motor` と `stop_motor` は、`ros2 service list -t` で名前と型を確認できます。
+
+## 終わりの確認
+
+`/scan` に距離が入り、RViz で障害物の輪郭が点で見えれば完了です。
+
+うまくいかない場合は、画面が空なら `/scan` の有無と、RViz が測定時刻の座標変換を受け取れるかを確認します。

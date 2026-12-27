@@ -4,6 +4,14 @@
 
 Gazebo 上の車体が向いている方向と、車輪の回転から計算した方向を見比べます。車輪が滑ると両者に差が出ます。LiDAR の測定時刻にロボットの位置と向きが分かるかも確かめます。
 
+## 始める前に
+
+比較に使うのは ROS 2 Jazzy、Gazebo、RViz とキーボードです。実機の寸法を調べる節では定規やノギスを用意します。
+
+## このステップで何をしているか
+
+車輪の回転だけで移動を見積もる方法をオドメトリと呼びます。滑ると車輪の回転数と車体の動きが合わなくなります。ここでは床と接する形だけを変え、ずれを見比べます。
+
 ## 動画の時間
 
 時刻は提供された補足動画の文字起こしに合わせています。補足動画は前回の動画の概要欄から開けます。 [前回の動画と概要欄](https://www.youtube.com/watch?v=4QKsDf1c4hc)
@@ -35,7 +43,7 @@ Gazebo 上の車体が向いている方向と、車輪の回転から計算し�
 
 車輪の **visual** は RViz や Gazebo で見る形、**collision** は床などに触れる判定に使う形です。円柱の車輪を左右に逆回転させると、接地している幅の中でも横向きにこする動きが出ます。球にすると、平らな床と接する場所をより狭く表現できます。車輪の見た目と慣性は円柱のままです。
 
-[ステップ 12](12-ros2-control-simulation.md) の依存パッケージを入れた環境で起動します。既定の `wheel_collision:=auto` は `ros2_control` で球、Gazebo DiffDrive で円柱を選びます。
+Gazebo と車輪制御を初めて試す開発PCでは `sudo apt install ros-jazzy-ros-gz ros-jazzy-gz-ros2-control ros-jazzy-ros2-control ros-jazzy-ros2-controllers ros-jazzy-teleop-twist-keyboard ros-jazzy-rviz2` で必要なパッケージを用意します。既定の `wheel_collision:=auto` は `ros2_control` で球、Gazebo DiffDrive で円柱を選びます。
 
 ```bash
 source /opt/ros/jazzy/setup.bash &&
@@ -46,7 +54,16 @@ source /opt/ros/jazzy/setup.bash &&
     world:="$(ros2 pkg prefix --share articubot_one)/worlds/obstacles.world"
 ```
 
-ステップ 12 と同じキーボード操作でその場旋回し、停止後の Gazebo の車体と RViz のロボットの向きを確認します。いったん終了し、同じ起動コマンドに `wheel_collision:=cylinder` を追加して比較します。球を明示的に選ぶときは `wheel_collision:=sphere` です。
+別の開発PC端末で次を実行します。
+
+```bash
+source /opt/ros/jazzy/setup.bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \
+  -p stamped:=true -p use_sim_time:=true -p frame_id:=base_link \
+  -r cmd_vel:=/diff_drive_controller/cmd_vel
+```
+
+操作端末で `i` は前進、`,` は後退、`j`・`l` は左・右旋回、`k` は停止です。 その場で旋回し、停止後の Gazebo の車体と RViz のロボットの向きを確認します。いったん終了し、同じ起動コマンドに `wheel_collision:=cylinder` を追加して比較します。球を明示的に選ぶときは `wheel_collision:=sphere` です。
 
 ヘッドレスの障害物ワールドで、同じ角速度指令を約 1 回転分送り、停止前後の角度変化を比較しました。`ros2_control` では、Gazebo の車体姿勢と `/odom` の角度差は**円柱で約 43.6°、球で 0.01° 未満**でした。数値はこの比較試験での結果です。
 
@@ -76,8 +93,8 @@ ros2 run tf2_ros tf2_monitor odom laser_frame --ros-args -p use_sim_time:=true
 
 | 起動引数 | キーボード指令の送り先 |
 | --- | --- |
-| `drive_mode:=ros2_control` | `/diff_drive_controller/cmd_vel` に時刻付きの `TwistStamped)。[ステップ 12 の操作手順](12-ros2-control-simulation.md#4-コントローラーを確認して走らせる)を使う。 |
-| `drive_mode:=gazebo` | 既定のモード。`/cmd_vel` に `Twist`。[ステップ 03 の操作手順](03-gazebo-drive.md#操作と表示)を使う。 |
+| `drive_mode:=ros2_control` | `/diff_drive_controller/cmd_vel` に時刻付きの `TwistStamped)。上の時刻付きキーボードコマンドを使う。 |
+| `drive_mode:=gazebo` | 既定のモード。`/cmd_vel` に `Twist`。`ros2 run teleop_twist_keyboard teleop_twist_keyboard` を実行する。 |
 
 起動引数は [sim.launch.py](../launch/sim.launch.py) から [rsp.launch.py](../launch/rsp.launch.py) に渡り、起動時に Xacro を展開します。コントローラーの自動起動は `ros2_control` モードで有効です。
 
@@ -91,3 +108,9 @@ rviz2 -d "$(ros2 pkg prefix --share articubot_one)/config/drive_robot.rviz" \
 ```
 
 当たり判定を見たいときは、**RobotModel** の **Collision Enabled** をオンにします。表示を調整して次回も使う場合は、RViz の **File → Save Config As** で任意の場所に保存し、次回 `rviz2 -d` にそのファイルを渡します。
+
+## 終わりの確認
+
+同じ旋回を円柱と球で行い、Gazebo の車体と RViz の向きの差を比較できれば完了です。
+
+うまくいかない場合は、スキャンが飛ぶ場合は、車体の向きの誤差と、時計や座標情報のずれを分けて確認します。

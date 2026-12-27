@@ -6,6 +6,14 @@
 
 動画では Gazebo Classic を使っています。このプロジェクトは ROS 2 Jazzy に合わせて Gazebo Harmonic と `ros_gz` を使います。 [Gazebo の移行ガイド](https://gazebosim.org/docs/harmonic/migrating_gazebo_classic_ros2_packages/)
 
+## 始める前に
+
+開発PCの ROS 2 Jazzy を使います。Gazebo、キーボード操作、RViz のパッケージを「ビルドと起動」で追加します。
+
+## このステップで何をしているか
+
+Gazebo は床や衝突を計算する仮想の実験室です。左右のタイヤを同じ速さで回すと直進し、左右で速さを変えると曲がります。RViz では車輪の回転から推定した位置を見ます。
+
 ## ビルドと起動
 
 Ubuntu の ROS 2 Jazzy で、不足している場合は Gazebo 連携と操作用のパッケージをインストールします。
@@ -67,3 +75,9 @@ ros2 topic echo /cmd_vel
 ros2 topic echo /odom --once
 ros2 topic echo /joint_states --once
 ```
+
+## 終わりの確認
+
+Gazebo で前進とその場旋回ができ、停止キーを押して止まれば完了です。
+
+うまくいかない場合は、gazebo が一時停止中でないか、キーボード操作の端末に入力が入っているか確認します。

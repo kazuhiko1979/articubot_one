@@ -11,9 +11,26 @@
 
 ゲームパッドの USB・Bluetooth 接続、実機の配線・車輪の滑り・通信障害時の電源側の挙動には、実際の機材での試験が必要です。
 
+## 始める前に
+
+開発PCの ROS 2 Jazzy と Gazebo を使います。USB パッドや Arduino を持っていなくても試せます。
+
+## このステップで何をしているか
+
+テスト用のメッセージをパッドの代わりに送り、疑似端末を Arduino の代わりにします。機器が返す数字をまねることで、ソフトのどこまで指令が届くか調べられます。
+
 ## 共通の準備
 
-[ステップ 15 のパッケージ](15-gamepad-teleop.md#1-linux-と-ros-2-で入力を確認する)を入れ、ワークスペースをビルドします。以降は開発 PC 上で、使う各端末に同じ ROS 設定を読み込みます。次の例はこの PC 内だけの試験用です。
+開発PCの各端末で共通の ROS 設定を使います。初回にワークスペース直下で、以下の準備をします。
+
+```bash
+sudo apt install ros-jazzy-ros-gz ros-jazzy-gz-ros2-control ros-jazzy-ros2-controllers \
+  ros-jazzy-joy ros-jazzy-teleop-twist-joy
+source /opt/ros/jazzy/setup.bash
+colcon build --packages-select articubot_one --symlink-install
+```
+
+以降は、同じワークスペースに移動した各端末で次を実行します。
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -36,7 +53,20 @@ ros2 launch articubot_one joystick.launch.py
 
 ## 2. Arduino を擬似シリアル端末で再現する
 
-Gazebo と前の操作用 launch を終了します。[ステップ 14 の手順](14-arduino-ros2-control.md#2-raspberry-pi-にドライバーを入れる)で `diffdrive_arduino` を**開発 PC** に追加します。ドライバーとこのパッケージを同じワークスペースでビルドするか、ドライバーのセットアップを先に読み込みます。
+Gazebo と前の操作用 launch を終了します。擬似シリアルを使う試験では、**開発 PC** に `diffdrive_arduino` が必要です。ワークスペース直下で `ros2 pkg prefix diffdrive_arduino` を実行します。見つからない場合は、ドライバーがまだソースにないことを確認し、次の準備をします。
+
+```bash
+sudo apt install libserial-dev ros-jazzy-ros2-control ros-jazzy-ros2-controllers
+mkdir -p src
+git clone --branch humble https://github.com/joshnewans/diffdrive_arduino.git src/diffdrive_arduino
+git -C src/diffdrive_arduino checkout --detach e5eddd2982f4eda21a88835f98bb2ea59e59ab6a
+source /opt/ros/jazzy/setup.bash
+colcon build --packages-select articubot_one diffdrive_arduino --symlink-install \
+  --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3
+source install/setup.bash
+```
+
+ソースがすでにあれば clone は省き、作業中の変更とコミットを確認してからビルドします。
 
 擬似端末を作る前に、ロボット用 launch を実行する端末でパッケージを確認します。
 
@@ -138,3 +168,9 @@ ros2 topic pub --rate 20 --times 40 /joy sensor_msgs/msg/Joy \
 | `m 0 0` | 減速後、左右とも目標値がゼロになった。 |
 
 停止後に擬似 Arduino の端末へ新しい行が出なくなるのは通常の動作です。このスクリプトは値が変わったときだけ表示します。擬似 Arduino を Ctrl+C で終了すると `KeyboardInterrupt` が表示され、シリアル接続も閉じます。
+
+## 終わりの確認
+
+Gazebo の速度と、疑似 Arduino が受け取った指令をそれぞれ確認できれば完了です。
+
+うまくいかない場合は、前の実験を終了してから次を始め、同じ速度指令を送るノードが重なっていないか確認します。

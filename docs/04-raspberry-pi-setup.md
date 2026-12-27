@@ -6,6 +6,14 @@
 
 動画の制作時は ROS 2 Foxy と Ubuntu 20.04 が使われていました。このプロジェクトの手順は **ROS 2 Jazzy と Ubuntu Server 24.04 LTS（ARM64）** に合わせています。 [ROS 2 Jazzy の対応 OS](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html)
 
+## 始める前に
+
+Raspberry Pi、対応電源、書き込み可能なストレージ、同じネットワーク上のPCを用意します。使用するストレージのデータは先に退避します。
+
+## このステップで何をしているか
+
+Raspberry Pi はロボットに載せる小型PCです。SSH を使うと、Pi に画面やキーボードをつながなくても、開発PCの端末から操作できます。
+
 ## 1. 本体、ストレージ、電源を選ぶ
 
 | 項目 | このステップでの目安 |
@@ -109,3 +117,9 @@ ros2 topic echo /robot_description std_msgs/msg/String \
 - **冷却**。長時間のビルドや運転で動作が遅くなる場合は、ヒートシンクやファンを検討します。ケースを取り付ける前に、カメラ端子とケーブルを通す場所に余裕があるか確認します。 [Raspberry Pi の冷却ガイド](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#temperature-control)
 - **USB ハブ**。LiDAR やカメラなどを追加して USB ポート数や電源容量が足りなくなる場合は、外部電源付きの USB ハブを検討します。接続後に機器が安定して認識されるか確認します。 [Raspberry Pi の USB 電源仕様](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#usb-power)
 - **電源を切る**。確認後に電源を外す場合は、Pi で `sudo poweroff` を実行し、シャットダウンが完了してから外します。
+
+## 終わりの確認
+
+開発PCから SSH で入り、Pi 上でロボット記述を起動できれば完了です。
+
+うまくいかない場合は、つながらない場合は、Pi の起動とネットワーク、ホスト名またはIPアドレス、SSH の設定を確認します。

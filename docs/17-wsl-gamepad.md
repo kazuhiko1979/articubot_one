@@ -2,6 +2,14 @@
 
 Gazebo を起動したまま、同じ差動駆動コントローラの入力を切り替えます。今回の USB パッドは iBuffalo SNES Controller（0583:2060、2 軸・8 ボタン）です。SDL の標準マッピングでは十字キーがボタンになるため、操作メニューはこの機種を検出すると生の軸を読む joy_node と専用設定を選びます。
 
+## 始める前に
+
+Windows につないだ iBuffalo パッド、WSL の Ubuntu 24.04、ROS 2 Jazzy、usbipd-win を使います。
+
+## このステップで何をしているか
+
+Windows につないだ USB を WSL に渡すと、Linux の ROS からパッドを読み取れます。操作メニューでは、同じロボットに指令を送る役をパッドとキーボードで交代できます。
+
 ## 起動済みの環境で操作を再開する
 
 Gazebo と前回の操作メニューが動いている場合は、WSL 端末で `tmux attach -t articubot-teleop` を実行します。`Opened joystick` が表示されていれば手順 5 へ、`g: gamepad   k: keyboard` のメニューが表示されていれば `g` → Enter で手順 5 へ進みます。Windows や WSL の再起動後は手順 1 から始めます。
@@ -32,6 +40,8 @@ wsl -d Ubuntu-24.04
 | `Attached` | WSL に接続済み。手順 3 へ |
 
 ## 3. WSL 端末 1 でゲームパッドを確認し、Gazebo を起動する
+
+使うパッケージは `ros-jazzy-ros-gz`、`ros-jazzy-gz-ros2-control`、`ros-jazzy-ros2-controllers`、`ros-jazzy-joy`、`ros-jazzy-teleop-twist-joy`、`ros-jazzy-teleop-twist-keyboard`、`ros-jazzy-rviz2` です。未導入のものを `sudo apt install` で入れます。初回や更新後は、ワークスペース直下で `source /opt/ros/jazzy/setup.bash` を実行し、`colcon build --packages-select articubot_one --symlink-install` でビルドします。
 
 ```bash
 cd ~/project/workspaces/articubot_one
@@ -126,3 +136,9 @@ sudo udevadm control --reload-rules
 ```
 
 [Microsoft の WSL USB 接続手順](https://learn.microsoft.com/ja-jp/windows/wsl/connect-usb)
+
+## 終わりの確認
+
+L＋↑で Gazebo のロボットが前進し、離すと停止し、Ctrl+C からキーボードへ切り替えられれば完了です。
+
+うまくいかない場合は、windows の一覧が `Shared` なら WSL へ接続し直します。接続済みなら L と十字キーを同時に押します。
