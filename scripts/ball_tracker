@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Find a yellow ball and optionally follow it with a differential-drive robot."""
+
+import math
+import time
+
+import cv2
+from cv_bridge import CvBridge, CvBridgeError
+from builtin_interfaces.msg import Duration
+from geometry_msgs.msg import PointStamped, TwistStamped
+import numpy as np
+import rclpy
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data as sensor_qos
+from sensor_msgs.msg import CameraInfo, Image, LaserScan
+from visualization_msgs.msg import Marker
+
+
+class BallTracker(Node):
+    def __init__(self):
+        super().__init__('ball_tracker')
+        self.declare_parameter('follow', False)
+        self.declare_parameter('hsv_low', [18, 100, 70])
+        self.declare_parameter('hsv_high', [45, 255, 255])
+        self.declare_parameter('ball_diameter', 0.066)
+        self.declare_parameter('stop_distance', 0.45)
+        self.bridge = CvBridge()
+        self.info = None
+        self.target = None
+        self.scan = None
+        self.image_time = self.scan_time = -math.inf
+        self.overlay = self.create_publisher(Image, '/ball_tracker/image', sensor_qos)
+        self.mask = self.create_publisher(Image, '/ball_tracker/mask', sensor_qos)
+        self.position = self.create_publisher(PointStamped, '/ball_tracker/position', 10)
+        self.marker = self.create_publisher(Marker, '/ball_tracker/marker', 10)
+        self.create_subscription(CameraInfo, 'camera_info', self.camera_info, sensor_qos)
+        self.create_subscription(Image, 'image', self.image, sensor_qos)
+        if self.get_parameter('follow').value:
+            self.command = self.create_publisher(TwistStamped, '/cmd_vel_tracker', 10)
+            self.create_subscription(LaserScan, '/scan', self.laser_scan, sensor_qos)
+            self.create_timer(0.1, self.follow_ball)
+
+    def camera_info(self, msg):
+        self.info = msg
+
+    def laser_scan(self, msg):
+        self.scan = msg
+        self.scan_time = time.monotonic()
+
+    def image(self, msg):
+        self.target = None
+        self.image_time = time.monotonic()
+        try:
+            image = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
+        except CvBridgeError as exc:
+            self.get_logger().warning(str(exc), throttle_duration_sec=2.0)
+            return
+        hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+        lower = np.array(self.get_parameter('hsv_low').value)
+        upper = np.array(self.get_parameter('hsv_high').value)
+        mask = cv2.inRange(hsv, lower, upper)
+        height, width = mask.shape
+        mask[:height // 3, :] = 0
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        best_area = 0.0
+        circle = None
+        for contour in contours:
+            area = cv2.contourArea(contour)
+            if area < 28 or area <= best_area:
+                continue
+            (x, y), radius = cv2.minEnclosingCircle(contour)
+            if radius > width * 0.12 or area / (math.pi * radius ** 2) < 0.72:
+                continue
+            if x - radius <= 0 or x + radius >= width - 1 or y + radius >= height - 1:
+                continue
+            circle = (x, y, radius)
+            best_area = area
+
+        if circle is not None:
+            x, y, radius = circle
+            info = self.info
+            if (info is not None and (info.width, info.height) == (width, height)
+                    and info.k[0] > 0 and info.k[4] > 0):
+                fx, fy = info.k[0], info.k[4]
+                depth = fx * self.get_parameter('ball_diameter').value / (2 * radius)
+                point = PointStamped()
+                point.header = msg.header
+                point.point.x = (x - info.k[2]) * depth / fx
+                point.point.y = (y - info.k[5]) * depth / fy
+                point.point.z = depth
+                self.position.publish(point)
+                marker = Marker()
+                marker.header = point.header
+                marker.type = Marker.SPHERE
+                marker.pose.position = point.point
+                marker.pose.orientation.w = 1.0
+                marker.scale.x = marker.scale.y = marker.scale.z = self.get_parameter(
+                    'ball_diameter').value
+                marker.color.r = marker.color.g = marker.color.a = 1.0
+                marker.lifetime = Duration(nanosec=400_000_000)
+                self.marker.publish(marker)
+                self.target = (math.atan2(point.point.x, depth), depth)
+            image = image.copy()
+            cv2.circle(image, (round(x), round(y)), round(radius), (0, 0, 255), 2)
+
+        for publisher, output, encoding in (
+            (self.overlay, image, 'bgr8'), (self.mask, mask, 'mono8'),
+        ):
+            if publisher.get_subscription_count():
+                publisher.publish(self.bridge.cv2_to_imgmsg(output, encoding, header=msg.header))
+
+    def path_clear(self):
+        scan = self.scan
+        if scan is None or time.monotonic() - self.scan_time > 0.5:
+            return False
+        # The model's laser axes are aligned with the chassis.
+        front_observed = False
+        for index, distance in enumerate(scan.ranges):
+            angle = scan.angle_min + index * scan.angle_increment
+            in_front = abs(math.remainder(angle, math.tau)) < 0.55
+            if distance == math.inf or scan.range_min <= distance <= scan.range_max:
+                front_observed |= in_front
+            if scan.range_min <= distance <= scan.range_max:
+                x, y = distance * math.cos(angle), distance * math.sin(angle)
+                if distance < 0.31 or (0 < x < 0.42 and abs(y) < 0.26):
+                    return False
+        return front_observed
+
+    def follow_ball(self):
+        msg = TwistStamped()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = 'base_link'
+        if self.target is not None and time.monotonic() - self.image_time < 0.4:
+            bearing, depth = self.target
+            if self.path_clear():
+                msg.twist.angular.z = max(-0.5, min(0.5, -1.8 * bearing))
+                if abs(bearing) < 0.2:
+                    remaining = depth - self.get_parameter('stop_distance').value
+                    if remaining > 0.035:
+                        msg.twist.linear.x = min(0.12, 0.45 * remaining)
+        self.command.publish(msg)
+
+
+def main():
+    rclpy.init()
+    node = BallTracker()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == '__main__':
+    main()

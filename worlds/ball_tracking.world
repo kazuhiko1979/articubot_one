@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<sdf version="1.10">
+  <world name="ball_tracking">
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <light name="sun" type="directional">
+      <pose>0 0 5 0 0 0</pose>
+      <direction>-0.5 0.2 -1</direction>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+    </light>
+    <model name="ground">
+      <static>true</static>
+      <link name="floor">
+        <collision name="floor_collision">
+          <geometry><plane><normal>0 0 1</normal><size>8 8</size></plane></geometry>
+        </collision>
+        <visual name="floor_visual">
+          <geometry><plane><normal>0 0 1</normal><size>8 8</size></plane></geometry>
+          <material><ambient>0.35 0.38 0.42 1</ambient><diffuse>0.55 0.60 0.64 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="tennis_ball">
+      <static>true</static>
+      <pose>1.5 0.25 0.033 0 0 0</pose>
+      <link name="ball">
+        <collision name="collision">
+          <geometry><sphere><radius>0.033</radius></sphere></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><sphere><radius>0.033</radius></sphere></geometry>
+          <material>
+            <ambient>1.0 0.87 0.03 1</ambient>
+            <diffuse>1.0 0.87 0.03 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>
