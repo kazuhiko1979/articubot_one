@@ -36,6 +36,11 @@ def generate_launch_description():
             default_value=str(package_share / 'config' / 'joystick.yaml'),
             description='Parameter file for joy_node and teleop_node',
         ),
+        DeclareLaunchArgument(
+            'cmd_vel_topic',
+            default_value='/diff_drive_controller/cmd_vel',
+            description='Send to /cmd_vel_manual when using navigation.launch.py',
+        ),
         Node(
             package='joy',
             executable=LaunchConfiguration('input_driver'),
@@ -56,7 +61,7 @@ def generate_launch_description():
                 'publish_stamped_twist': True,
                 'frame': 'base_link',
             }],
-            remappings=[('cmd_vel', '/diff_drive_controller/cmd_vel')],
+            remappings=[('cmd_vel', LaunchConfiguration('cmd_vel_topic'))],
             output='screen',
         ),
     ])
