@@ -1,0 +1,6 @@
+ball_tracker:
+  ros__parameters:
+    hsv_low: [18, 100, 70]
+    hsv_high: [45, 255, 255]
+    ball_diameter: 0.066
+    stop_distance: 0.45

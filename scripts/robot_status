@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Display the robot's latest ROS data on a local screen."""
+
+import time
+import tkinter as tk
+from tkinter import ttk
+
+from geometry_msgs.msg import TwistStamped
+from nav_msgs.msg import Odometry
+import rclpy
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import LaserScan
+
+
+class RobotStatus(Node):
+    def __init__(self):
+        super().__init__('robot_status')
+        self.latest = {}
+        for topic, msg_type in (
+            ('/diff_drive_controller/cmd_vel', TwistStamped),
+            ('/odom', Odometry),
+            ('/scan', LaserScan),
+        ):
+            self.create_subscription(
+                msg_type, topic, lambda msg, key=topic: self.receive(key, msg),
+                qos_profile_sensor_data,
+            )
+
+    def receive(self, topic, message):
+        self.latest[topic] = (time.monotonic(), message)
+
+    def fresh(self, topic):
+        reading = self.latest.get(topic)
+        # Age measures when this screen last received a message, even if Gazebo is paused.
+        if reading is not None and time.monotonic() - reading[0] < 2.0:
+            return reading[1]
+        return None
+
+
+def format_velocity(twist):
+    if twist is None:
+        return 'No recent data'
+    return f'{twist.linear.x:+.2f} m/s     {twist.angular.z:+.2f} rad/s'
+
+
+def status_rows(node):
+    command = node.fresh('/diff_drive_controller/cmd_vel')
+    odometry = node.fresh('/odom')
+    scan = node.fresh('/scan')
+    return (
+        format_velocity(command.twist if command is not None else None),
+        format_velocity(odometry.twist.twist if odometry is not None else None),
+        f'Receiving · {len(scan.ranges)} ranges' if scan is not None else 'No recent data',
+    )
+
+
+def show_window(node):
+    window = tk.Tk()
+    window.title('Articubot — Robot status')
+    window.geometry('640x365')
+    body = ttk.Frame(window, padding=20)
+    body.pack(fill='both', expand=True)
+
+    ttk.Label(body, text='Robot status', font=('TkDefaultFont', 24, 'bold')).pack(anchor='w')
+    values = []
+    for label in ('Wheel controller command', 'Estimated motion', 'LiDAR scan'):
+        ttk.Label(body, text=label).pack(anchor='w', pady=(12, 0))
+        value = tk.StringVar(master=window)
+        ttk.Label(body, textvariable=value, font=('TkDefaultFont', 16)).pack(anchor='w')
+        values.append(value)
+
+    def refresh():
+        if not rclpy.ok():
+            window.destroy()
+            return
+        # Bound ROS work per redraw so sensor traffic cannot stall the UI.
+        for _ in range(8):
+            rclpy.spin_once(node, timeout_sec=0)
+        for label, value in zip(values, status_rows(node)):
+            label.set(value)
+        window.after(50, refresh)
+
+    window.after(0, refresh)
+    window.mainloop()
+
+
+def main():
+    rclpy.init()
+    node = RobotStatus()
+    try:
+        show_window(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == '__main__':
+    main()

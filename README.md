@@ -32,3 +32,5 @@ ros2 launch articubot_one rsp.launch.py
 - [ステップ 17 WSL の起動からゲームパッド操作・キーボード切り替えまで](docs/17-wsl-gamepad.md)
 - [ステップ 18 LiDAR で地図を作り、自己位置を推定する](docs/18-lidar-slam.md)
 - [ステップ 19 Nav2 で目的地まで走る](docs/19-nav2.md)
+- [ステップ 20 ロボットの画面で速度と LiDAR を確認する](docs/20-robot-display.md)
+- [ステップ 21 カメラでテニスボールを見つけて追いかける](docs/21-ball-tracking.md)
