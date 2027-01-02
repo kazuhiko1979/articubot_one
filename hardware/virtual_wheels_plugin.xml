@@ -1,0 +1,6 @@
+<library path="articubot_virtual_wheels">
+  <class name="articubot_one/VirtualWheels" type="articubot_one::VirtualWheels"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Ideal wheel feedback for the hardware interface lesson.</description>
+  </class>
+</library>

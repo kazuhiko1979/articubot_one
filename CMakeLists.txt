@@ -17,9 +17,14 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
-# uncomment the following section in order to fill in
-# further dependencies manually.
-# find_package(<dependency> REQUIRED)
+find_package(hardware_interface REQUIRED)
+find_package(pluginlib REQUIRED)
+
+add_library(articubot_virtual_wheels SHARED hardware/virtual_wheels.cpp)
+target_compile_features(articubot_virtual_wheels PRIVATE cxx_std_17)
+ament_target_dependencies(articubot_virtual_wheels hardware_interface pluginlib)
+pluginlib_export_plugin_description_file(hardware_interface hardware/virtual_wheels_plugin.xml)
+install(TARGETS articubot_virtual_wheels LIBRARY DESTINATION lib)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

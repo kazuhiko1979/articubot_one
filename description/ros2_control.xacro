@@ -2,6 +2,8 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:arg name="serial_port" default=""/>
   <xacro:arg name="encoder_cpr" default=""/>
+  <xacro:property name="gazebo_drive" value="${'$(arg drive_mode)' == 'ros2_control'}"/>
+  <xacro:property name="virtual_drive" value="${'$(arg drive_mode)' == 'virtual_wheels'}"/>
   <xacro:property name="arduino_drive" value="${'$(arg drive_mode)' == 'arduino'}"/>
   <xacro:macro name="wheel_control_interfaces" params="side">
     <joint name="${side}_wheel_joint">
@@ -11,7 +13,7 @@
     </joint>
   </xacro:macro>
 
-  <ros2_control name="${'ArduinoSystem' if arduino_drive else 'GazeboSimSystem'}" type="system">
+  <ros2_control name="${'ArduinoSystem' if arduino_drive else ('VirtualWheels' if virtual_drive else 'GazeboSimSystem')}" type="system">
     <hardware>
       <xacro:if value="${arduino_drive}">
         <plugin>diffdrive_arduino/DiffDriveArduinoHardware</plugin>
@@ -23,20 +25,23 @@
         <param name="loop_rate">30</param>
         <param name="timeout_ms">20</param>
       </xacro:if>
-      <xacro:unless value="${arduino_drive}">
+      <xacro:if value="${gazebo_drive}">
         <plugin>gz_ros2_control/GazeboSimSystem</plugin>
-      </xacro:unless>
+      </xacro:if>
+      <xacro:if value="${virtual_drive}">
+        <plugin>articubot_one/VirtualWheels</plugin>
+      </xacro:if>
     </hardware>
     <xacro:wheel_control_interfaces side="left"/>
     <xacro:wheel_control_interfaces side="right"/>
   </ros2_control>
 
-  <xacro:unless value="${arduino_drive}">
+  <xacro:if value="${gazebo_drive}">
     <gazebo>
       <plugin filename="libgz_ros2_control-system.so"
               name="gz_ros2_control::GazeboSimROS2ControlPlugin">
         <parameters>$(find articubot_one)/config/ros2_controllers.yaml</parameters>
       </plugin>
     </gazebo>
-  </xacro:unless>
+  </xacro:if>
 </robot>

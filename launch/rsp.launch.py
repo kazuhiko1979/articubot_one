@@ -71,7 +71,7 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'drive_mode',
             default_value='gazebo',
-            choices=['gazebo', 'ros2_control', 'arduino'],
+            choices=['gazebo', 'ros2_control', 'arduino', 'virtual_wheels'],
             description='Drive system in the robot description',
         ),
         DeclareLaunchArgument(
